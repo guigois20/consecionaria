@@ -6,8 +6,37 @@ import { __dirname } from "../../server.js";
 import { sendToS3, uploadImage, downloadimage } from "./controller.js";
 import { fileURLToPath, resolve } from "url";
 import { rejects } from "assert";
+import placesmodel from "./placesmodel.js";
+import fs from "fs";
 
 const router = Router();
+
+router.get("/", async (req, res) => {
+  connectDB();
+  try {
+    const motoDoc = await placesmodel.find();
+    res.json(motoDoc);
+  } catch (error) {
+    console.error("deu erro ao encontrar motos ", error);
+  }
+});
+//nao ta achando as motos pelo id
+router.get("/itens", async (req, res) => {
+  connectDB();
+  try {
+    const { _id } = Jwtverify(req);
+    try {
+      const motoDoc = await placesmodel.find({ owner: _id });
+      console.log("deu certo ao procurar motos por id");
+      console.log(motoDoc);
+      res.json(motoDoc);
+    } catch (error) {
+      console.error("deu erro ao verificar motos do usuario ", error);
+    }
+  } catch (error) {
+    console.error("deu erro ao verificar usuario ", error);
+  }
+});
 
 router.post("/", async (req, res) => {
   const {
@@ -24,7 +53,7 @@ router.post("/", async (req, res) => {
     refvendida,
     dtvend,
     vlvend,
-    photo,
+    photos,
     jogoderoda,
   } = req.body;
 
@@ -48,7 +77,7 @@ router.post("/", async (req, res) => {
       refvendida,
       dtvend,
       vlvend,
-      photo,
+      photos,
       jogoderoda,
     });
 
@@ -79,29 +108,21 @@ router.post(
   uploadImage().array("files", 10),
   async (req, res) => {
     const { files } = req;
-    const filesPromise = new Promise((resolve, reject) => {
-      const fileURLarray = [];
 
-      files.forEach(async (file, index) => {
-        const { filename, path, mimetype } = file;
-        try {
-          const fileURL = await sendToS3(filename, path, mimetype);
+    try {
+      const fileURLarray = await Promise.all(
+        files.map(async ({ filename, path, mimetype }) => {
+          const url = await sendToS3(filename, path, mimetype);
+          fs.unlink(path, () => {}); // apaga o arquivo temporário da pasta tmp
+          return url;
+        }),
+      );
 
-          if (fileURL) {
-            fileURLarray.push(fileURL);
-          }
-        } catch (error) {
-          console.error("deu erro ao enviar imagem por arquivo", error);
-          reject(error);
-        }
-      });
-      const id_intervla = setInterval(() => {
-        clearInterval(id_intervla);
-        if (files.length === fileURLarray.length) resolve(fileURLarray);
-      }, 100);
-    });
-    const fileURLarrayResolved = await filesPromise;
-    res.json(fileURLarrayResolved);
+      res.json(fileURLarray);
+    } catch (error) {
+      console.error("deu erro ao enviar imagem por arquivo", error);
+      res.status(500).json({ erro: error.message });
+    }
   },
 );
 

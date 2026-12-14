@@ -65,8 +65,8 @@ export const uploadImage = () => {
     },
     filename: function (req, file, cb) {
       const uniqueSufix = Date.now() + "-" + Math.round(Math.random() * 1e9);
-      const extension = getExtension(file.originalname);
-      cb(null, `${file.fieldname}-${uniqueSufix}.${extension}`);
+      const { extensao } = getExtension(file.originalname);
+      cb(null, `${file.fieldname}-${uniqueSufix}.${extensao}`);
     },
   });
 

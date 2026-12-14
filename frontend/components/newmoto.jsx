@@ -16,7 +16,7 @@ const newmoto = ({ user }) => {
   const [numero, setnumero] = useState("");
   const [cidade, setcidade] = useState("");
   const [uf, setuf] = useState("se");
-  const [km, setkm] = useState("");
+  const [km, setkm] = useState("0");
   const [cor, setcor] = useState("preta");
   const [modeloEditado, setModeloEditado] = useState(false);
   const [comprador, setcomprador] = useState("");
@@ -94,7 +94,7 @@ const newmoto = ({ user }) => {
           refvendida,
           dtvend,
           vlvend,
-          photos: photolink,
+          photos: photo,
         });
 
         alert(JSON.stringify(moto, null, 2));

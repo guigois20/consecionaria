@@ -2,6 +2,7 @@ import React from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import Acclog from "../components/Acclog.jsx";
 import Adicionar from "../components/adicionar.jsx";
+import Buscar from "../components/buscar.jsx";
 
 const account = ({ user, setUser }) => {
   const { subpage, action } = useParams();
@@ -33,6 +34,7 @@ const account = ({ user, setUser }) => {
         <div className="w-full max-w-7xl">
           {subpage === "perfil" && <Acclog user={user} setUser={setUser} />}
           {subpage === "adicionar" && <Adicionar user={user} />}
+          {subpage === "buscar" && <Buscar user={user} />}
         </div>
       </div>
     </section>

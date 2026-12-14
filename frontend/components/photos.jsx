@@ -10,7 +10,6 @@ const photos = ({ photo, setPhoto, photolink, setPhotolink }) => {
         const { data: filename } = await axios.post("/places/imagens/link", {
           link: photolink,
         });
-
         setPhoto((prevValue) => [...prevValue, filename]);
         console.log("imagem enviada com sucesso");
       } catch (error) {
@@ -26,7 +25,6 @@ const photos = ({ photo, setPhoto, photolink, setPhotolink }) => {
     const filesArray = [...files];
 
     filesArray.forEach((file) => formData.append("files", file));
-
     try {
       const { data: urlArray } = await axios.post(
         "/places/imagens/file",
@@ -35,10 +33,14 @@ const photos = ({ photo, setPhoto, photolink, setPhotolink }) => {
           headers: { "Content-Type": "multipart/form-data" },
         },
       );
-      setPhoto((prevValue) => [...prevValue, ...urlArray]);
-      console.log(files);
+      console.log("resposta upload: 2 ", urlArray);
+      (setPhoto((prevValue) => [...prevValue, ...urlArray]),
+        console.log(files));
     } catch (error) {
-      alert("deu erro ao enviar imagem", JSON.stringify.error);
+      console.error("erro upload:", error);
+      console.log("status:", error.response?.status);
+      console.log("resposta:", error.response?.data);
+      alert("deu erro ao enviar imagem");
     }
   };
   return (
