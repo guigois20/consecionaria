@@ -38,13 +38,30 @@ router.get("/itens", async (req, res) => {
   }
 });
 
-router.post("/", async (req, res) => {
+router.get("/:id", async (req, res) => {
+  connectDB();
+  const { id: _id } = req.params;
+
+  try {
+    const motoDoc = await placesmodel.findOne({ _id });
+    console.log("deu certo ao procurar motos por id dela");
+    console.log(motoDoc);
+    res.json(motoDoc);
+  } catch (error) {
+    console.error("deu erro ao verificar motos por id dela ", error);
+  }
+});
+
+router.put("/:id", async (req, res) => {
+  connectDB();
+  const { id: _id } = req.params;
   const {
     modelo,
     cidade,
     placa,
     km,
     cor,
+    ano,
     comprador,
     refcomprador,
     dtcomp,
@@ -55,6 +72,73 @@ router.post("/", async (req, res) => {
     vlvend,
     photos,
     jogoderoda,
+    indisponivel,
+    multa,
+    documento,
+    descricao,
+    vlestimado,
+  } = req.body;
+
+  try {
+    console.log(_id);
+    //const owner = "6a9c59c20b1bd9fbda915b3a";
+    const updateMotoDoc = await Placesmodel.findByIdAndUpdate(
+      { _id },
+      {
+        modelo,
+        cidade,
+        placa,
+        km,
+        cor,
+        ano,
+        comprador,
+        refcomprador,
+        dtcomp,
+        vlcomp,
+        vendida,
+        refvendida,
+        dtvend,
+        vlvend,
+        photos,
+        jogoderoda,
+        indisponivel,
+        multa,
+        documento,
+        descricao,
+        vlestimado,
+      },
+    );
+
+    res.json(updateMotoDoc);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json("deu erro ao atualizar a moto doc", error);
+  }
+});
+
+router.post("/", async (req, res) => {
+  const {
+    modelo,
+    cidade,
+    placa,
+    km,
+    cor,
+    ano,
+    comprador,
+    refcomprador,
+    dtcomp,
+    vlcomp,
+    vendida,
+    refvendida,
+    dtvend,
+    vlvend,
+    photos,
+    jogoderoda,
+    indisponivel,
+    multa,
+    documento,
+    descricao,
+    vlestimado,
   } = req.body;
 
   try {
@@ -69,6 +153,7 @@ router.post("/", async (req, res) => {
       placa,
       km,
       cor,
+      ano,
       comprador,
       refcomprador,
       dtcomp,
@@ -79,6 +164,11 @@ router.post("/", async (req, res) => {
       vlvend,
       photos,
       jogoderoda,
+      indisponivel,
+      multa,
+      documento,
+      descricao,
+      vlestimado,
     });
 
     res.json(newplacedoc);

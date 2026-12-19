@@ -2,6 +2,7 @@ import React from "react";
 import { useEffect } from "react";
 import { useState } from "react";
 import axios from "axios";
+import { Link, useParams } from "react-router-dom";
 
 function Buscar() {
   const [motos, setMotos] = useState([]);
@@ -20,7 +21,7 @@ function Buscar() {
       <div className="max-w- mx-auto grid grid-cols-[repeat(auto-fit,minmax(225px,1fr))] gap-8 p-8">
         {motos.map((motos) => (
           <>
-            <div className="">
+            <Link to={`/account/adicionar/new/${motos._id}`} className="">
               <img
                 src={motos.photos[0]}
                 alt="foto da moto"
@@ -42,7 +43,7 @@ function Buscar() {
               )}
 
               <span className="font-semibold">{motos.vlcomp}R$</span>
-            </div>
+            </Link>
           </>
         ))}
       </div>

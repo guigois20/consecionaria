@@ -1,5 +1,5 @@
 import Header from "../components/header";
-import Home from "../pages/home";
+import Home from "../pages/Home";
 import Login from "../pages/login";
 import Account from "../pages/Account.jsx";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
@@ -32,7 +32,7 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login setUser={setUser} />} />
         <Route
-          path="/account/:subpage/:action?"
+          path="/account/:subpage/:action?/:id?"
           element={<Account user={user} setUser={setUser} />}
         />
       </Routes>

@@ -29,6 +29,8 @@ export const useAno = () => {
   return {
     anofabricado,
     anomodelo,
+    setAnofabricado,
+    setAnomodelo,
     handleAnoFabricadoChange,
     handleAnoModeloChange,
   };

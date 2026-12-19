@@ -1,6 +1,6 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { movenext, hoje, useAno } from "../scripts/movenext.js";
-import { Navigate } from "react-router-dom";
+import { Navigate, useParams } from "react-router-dom";
 import axios from "axios";
 import Photos from "./photos.jsx";
 
@@ -15,7 +15,7 @@ const newmoto = ({ user }) => {
   const [letra, setletra] = useState("");
   const [numero, setnumero] = useState("");
   const [cidade, setcidade] = useState("");
-  const [uf, setuf] = useState("se");
+  const [uf, setuf] = useState("SE");
   const [km, setkm] = useState("0");
   const [cor, setcor] = useState("preta");
   const [modeloEditado, setModeloEditado] = useState(false);
@@ -31,29 +31,82 @@ const newmoto = ({ user }) => {
   const [dtvend, setdtvend] = btnvendida ? useState(null) : useState(hoje);
   const [vlvend, setvlvend] = btnvendida ? useState(null) : useState("");
 
+  const [multa, setMulta] = useState(false);
+  const [documento, setDocumento] = useState(false);
+  const [descricao, setDescricao] = useState("");
+  const [vlestimado, setvlestimado] = useState();
+
   const [photolink, setPhotolink] = useState("");
   const [photo, setPhoto] = useState([]);
   const [redirect, setredirect] = useState(false);
 
+  const { id } = useParams();
+
   const {
     anofabricado,
     anomodelo,
+    setAnofabricado,
+    setAnomodelo,
     handleAnoFabricadoChange,
     handleAnoModeloChange,
   } = useAno();
+
+  useEffect(() => {
+    if (id) {
+      const axiosGet = async () => {
+        const { data } = await axios.get(`/places/${id}`);
+
+        const [m = "biz", c = "100", v = "i"] = (data.modelo ?? "").split(" ");
+        const [l = "", n = ""] = (data.placa ?? "").split("-");
+        const [cid = "", u = "SE"] = (data.cidade ?? "").split("/");
+        const [af = "2010", am = "2010"] = (data.ano ?? "").split("/");
+        setjogoderoda(data.jogoderoda);
+        setmodelo(m);
+        setcc(c);
+        setversao(v);
+        setletra(l);
+        setnumero(n);
+        setcidade(cid);
+        setuf(u);
+        setkm(data.km);
+        setcor(data.cor);
+        setMulta(data.multa);
+        setDocumento(data.docuumento);
+        setDescricao(data.descricao);
+        setvlestimado(data.vlestimado);
+        setcomprador(data.comprador);
+        setrefcomprador(data.refcomprador);
+        setdtcomp(data.dtcomp?.slice(0, 10) ?? "");
+        setvlcomp(data.vlcomp);
+        setvendida(data.vendida);
+        setrefvendida(data.refvendida);
+        setdtvend(data.dtvend?.slice(0, 10) ?? "");
+        setvlvend(data.vlvend);
+
+        setPhoto(data.photos);
+
+        setAnofabricado(af);
+        setAnomodelo(am);
+        setbtnvendida(Boolean(data.indisponivel));
+      };
+      console.log(id);
+      axiosGet();
+    }
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     const placa = `${letra}-${numero}`;
     const cidader = `${cidade}/${uf}`;
     const modelor = `${modelo} ${cc} ${versao}`;
-
+    const anos = `${anofabricado}/${anomodelo}`;
     const moto = {
       modelor,
       cidader,
       placa,
       km,
       cor,
+      ano: anos,
       comprador,
       refcomprador,
       dtcomp,
@@ -63,6 +116,7 @@ const newmoto = ({ user }) => {
       dtvend,
       vlvend,
       photolink,
+      btnvendida,
     };
     if (
       modelor
@@ -79,28 +133,71 @@ const newmoto = ({ user }) => {
     ) {
       try {
         const _id = user._id;
-        const newmoto = await axios.post("/places", {
-          owner: _id,
-          modelo: modelor,
-          cidade: cidader,
-          placa,
-          km,
-          cor,
-          comprador,
-          refcomprador,
-          dtcomp,
-          vlcomp,
-          vendida,
-          refvendida,
-          dtvend,
-          vlvend,
-          photos: photo,
-        });
+        if (id) {
+          try {
+            const modifieldMoto = await axios.put(`/places/${id}`, {
+              modelo: modelor,
+              cidade: cidader,
+              placa,
+              km,
+              cor,
+              ano: anos,
+              comprador,
+              refcomprador,
+              dtcomp,
+              vlcomp,
+              vendida,
+              refvendida,
+              dtvend,
+              vlvend,
+              photos: photo,
+              indisponivel: btnvendida,
+              multa,
+              documento,
+              descricao,
+              vlestimado,
+            });
+            console.log(modifieldMoto);
+          } catch (error) {
+            console.error("erro ao atualizar moto", JSON.stringify(error));
+            alert("erro ao atualizar moto");
+          }
+        } else {
+          try {
+            const newmoto = await axios.post("/places", {
+              owner: _id,
+              modelo: modelor,
+              cidade: cidader,
+              placa,
+              km,
+              cor,
+              ano: anos,
+              comprador,
+              refcomprador,
+              dtcomp,
+              vlcomp,
+              vendida,
+              refvendida,
+              dtvend,
+              vlvend,
+              photos: photo,
+              indisponivel: btnvendida,
+              multa,
+              documento,
+              descricao,
+              vlestimado,
+            });
+            console.log(newmoto);
+          } catch (error) {
+            console.error("erro ao criar moto", JSON.stringify(error));
+            alert("erro ao cadastrar moto");
+          }
+        }
 
         alert(JSON.stringify(moto, null, 2));
         setredirect(true);
       } catch (error) {
-        console.error("erro ao criar moto", JSON.stringify(error));
+        console.error("erro ao ao cadastrar", JSON.stringify(error));
         alert("erro ao cadastrar moto");
       }
     } else {
@@ -220,9 +317,9 @@ const newmoto = ({ user }) => {
                   setuf(e.target.value);
                 }}
               >
-                <option value="se">SE</option>
-                <option value="ba">BA</option>
-                <option value="al">AL</option>
+                <option value="SE">SE</option>
+                <option value="BA">BA</option>
+                <option value="AL">AL</option>
               </select>
             </div>
             <label htmlFor="cidade">cidade</label>
@@ -309,6 +406,24 @@ const newmoto = ({ user }) => {
               <h1></h1>
             </div>
             <label htmlFor="comprador">A moto foi comprada a:</label>
+            <div>
+              <label htmlFor="vlestimado">valor de venda : </label>
+              <input
+                className="rounded-2xl border p-2 text-center"
+                type="number"
+                name="vlestimado"
+                id="vlestimado"
+                size="6"
+                min="2000"
+                value={vlestimado}
+                onChange={(e) => {
+                  setvlestimado(e.target.value);
+                }}
+                placeholder="valor estimado"
+                step="any"
+                title="vlestimado"
+              />
+            </div>
             <div className="comprada gap-8">
               <input
                 className="m-2 rounded-2xl border p-2 text-center"
@@ -352,7 +467,7 @@ const newmoto = ({ user }) => {
                     setvlcomp(e.target.value);
                   }}
                   placeholder="valor comprada"
-                  step="500"
+                  step="any"
                   title="preco comprada"
                 />
               </div>
@@ -361,7 +476,7 @@ const newmoto = ({ user }) => {
             <div>
               <h1></h1>
             </div>
-            <div className="dadosvendida">
+            <div className="dadosvendida gap-2">
               <label htmlFor="vendida">
                 A moto foi vendida
                 <input
@@ -369,6 +484,7 @@ const newmoto = ({ user }) => {
                   type="checkbox"
                   name="btnvenda"
                   id="btnvenda"
+                  checked={btnvendida}
                   onChange={(e) => setbtnvendida(e.target.checked)}
                 />
               </label>
@@ -421,7 +537,7 @@ const newmoto = ({ user }) => {
                       setvlvend(e.target.value);
                     }}
                     placeholder="valor vendida"
-                    step="500"
+                    step="any"
                     title="preco vendida"
                   />
                 </div>
@@ -438,10 +554,59 @@ const newmoto = ({ user }) => {
                 id="jogoderoda"
                 title="jogoderoda"
                 value={jogoderoda}
+                checked={jogoderoda}
                 onChange={(e) => setjogoderoda(e.target.checked)}
               />
               <label htmlFor="jogoderoda">Tem Jogo de Roda</label>
             </label>
+            <div className="flex h-20 w-full gap-2">
+              <label
+                htmlFor="multa"
+                className="acessorio flex aspect-auto w-full items-center justify-center gap-2 rounded-2xl border bg-orange-200 hover:cursor-pointer hover:bg-orange-300"
+              >
+                <input
+                  className="flex aspect-auto items-center justify-center gap-2 rounded-2xl border bg-orange-200 hover:cursor-pointer hover:bg-orange-300"
+                  type="checkbox"
+                  name="multa"
+                  id="multa"
+                  title="multa"
+                  value={multa}
+                  checked={multa}
+                  onChange={(e) => setMulta(e.target.checked)}
+                />
+                <label htmlFor="multas">Tem multa</label>
+              </label>
+              <label
+                htmlFor="documento"
+                className="acessorio flex aspect-auto w-full items-center justify-center gap-2 rounded-2xl border bg-orange-200 hover:cursor-pointer hover:bg-orange-300"
+              >
+                <input
+                  className="flex aspect-auto items-center justify-center gap-2 rounded-2xl border bg-orange-200 hover:cursor-pointer hover:bg-orange-300"
+                  type="checkbox"
+                  name="documento"
+                  id="documento"
+                  title="documento"
+                  value={documento}
+                  checked={documento}
+                  onChange={(e) => setDocumento(e.target.checked)}
+                />
+                <label htmlFor="documento">Tem documento e recibo</label>
+              </label>{" "}
+            </div>
+
+            <div className="descricao">
+              <input
+                className="h-40 w-full min-w-auto rounded-2xl border bg-orange-200 text-center hover:bg-orange-300"
+                type="text"
+                name="descricao"
+                id="descricao"
+                value={descricao}
+                onInput={(e) => {
+                  setDescricao(e.target.value.toUpperCase());
+                }}
+                placeholder="descricao"
+              />
+            </div>
             <div>
               <Photos
                 photo={photo}

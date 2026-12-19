@@ -7,6 +7,7 @@ const placemodel = new Schema({
   placa: { type: String, unique: true },
   km: Number,
   cor: String,
+  ano: String,
   comprador: String,
   refcomprador: String,
   dtcomp: Date,
@@ -17,6 +18,11 @@ const placemodel = new Schema({
   vlvend: Number,
   photos: [String],
   jogoderoda: Boolean,
+  indisponivel: Boolean,
+  multa: Boolean,
+  documento: Boolean,
+  descricao: String,
+  vlestimado: Number,
 });
 
 export default model("place", placemodel);
